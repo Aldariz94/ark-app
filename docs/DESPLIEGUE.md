@@ -17,7 +17,9 @@ real en este repositorio ni en commits.
 
 ## 1. Crear el subdominio y la base de datos (en el panel)
 
-1. Crear el subdominio de pruebas (por ejemplo `pruebas`). Deje que el panel genere el certificado HTTPS.
+1. Crear el subdominio de pruebas (por ejemplo `pruebas`) **en la sección "Sitios web" como un sitio PHP**. No usar la
+   sección "Web Apps": esa es para aplicaciones Node.js desplegadas desde GitHub y A.R.K. es PHP. Deje que el panel genere el
+   certificado HTTPS.
 2. Crear una base de datos MariaDB **solo para pruebas**, con su propio usuario y una contraseña larga. Anote nombre, usuario
    y contraseña (el panel suele anteponer un prefijo, copie los nombres completos).
 3. Activar el acceso SSH y agregar su clave pública.
