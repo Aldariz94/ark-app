@@ -10,5 +10,6 @@
 </head>
 <body class="@yield('clase-body')">
 @yield('contenido')
+@stack('scripts')
 </body>
 </html>

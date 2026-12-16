@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Exceptions\ReglaDeUsuarios;
 use App\Models\User;
-use App\Support\Auditoria;
+use App\Services\Usuarios;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CambiarEstadoUsuario extends Command
@@ -14,7 +14,7 @@ class CambiarEstadoUsuario extends Command
 
     protected $description = 'Desactiva (cierra sus sesiones) o reactiva el acceso de un usuario';
 
-    public function handle(): int
+    public function handle(Usuarios $usuarios): int
     {
         $accion = (string) $this->argument('accion');
         if (! in_array($accion, ['desactivar', 'activar'], true)) {
@@ -30,11 +30,13 @@ class CambiarEstadoUsuario extends Command
             return self::FAILURE;
         }
 
-        $usuario->forceFill(['activo' => $accion === 'activar'])->save();
-        if ($accion === 'desactivar') {
-            DB::table('sessions')->where('user_id', $usuario->id)->delete();
+        try {
+            $usuarios->cambiarEstado($usuario, $accion === 'activar');
+        } catch (ReglaDeUsuarios $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
         }
-        Auditoria::registrar($accion === 'activar' ? 'usuario.activado' : 'usuario.desactivado', $usuario->id, ['origen' => 'consola']);
 
         $this->info("Usuario {$usuario->nombre}: acceso ".($accion === 'activar' ? 'reactivado.' : 'desactivado y sesiones cerradas.'));
 

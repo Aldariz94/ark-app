@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,10 @@ class ComandosTest extends TestCase
         $u = User::where('email', 'directora@colegio.example')->firstOrFail();
         $this->assertTrue($u->debe_cambiar_clave);
         $this->assertCount(14, $u->permisos);
-        $this->assertDatabaseHas('audit_logs', ['accion' => 'usuario.creado', 'user_id' => $u->id]);
+        $log = AuditLog::where('accion', 'usuario.creado')->firstOrFail();
+        $this->assertNull($log->user_id); // por consola no hay un usuario que actúe
+        $this->assertSame($u->id, $log->meta['objetivo']);
+        $this->assertSame('consola', $log->meta['origen']);
     }
 
     public function test_crear_usuario_valida_perfil_correo_y_permisos(): void
@@ -62,6 +66,7 @@ class ComandosTest extends TestCase
 
     public function test_desactivar_y_activar(): void
     {
+        User::factory()->create(); // otro administrador: siempre debe quedar uno activo
         $u = User::factory()->create();
 
         $this->artisan('ark:usuario', ['accion' => 'desactivar', 'email' => $u->email])->assertSuccessful();

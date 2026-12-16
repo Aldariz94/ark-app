@@ -3,9 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use App\Support\Auditoria;
+use App\Services\Usuarios;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Reiniciar2fa extends Command
@@ -14,7 +13,7 @@ class Reiniciar2fa extends Command
 
     protected $description = 'Borra el segundo factor de un usuario (teléfono perdido); deberá configurarlo de nuevo al ingresar';
 
-    public function handle(): int
+    public function handle(Usuarios $usuarios): int
     {
         $usuario = User::where('email', Str::lower($this->argument('email')))->first();
         if (! $usuario) {
@@ -23,15 +22,9 @@ class Reiniciar2fa extends Command
             return self::FAILURE;
         }
 
-        $usuario->forceFill([
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
-        ])->save();
-        DB::table('sessions')->where('user_id', $usuario->id)->delete();
-        Auditoria::registrar('2fa.reiniciado_admin', $usuario->id, ['origen' => 'consola']);
+        $usuarios->reiniciar2fa($usuario);
 
-        $this->info("Segundo factor reiniciado para {$usuario->nombre}. Debe verificar su identidad por otro medio antes de entregarle acceso.");
+        $this->info("Segundo factor reiniciado para {$usuario->nombre}. Verifique su identidad por otro medio antes de entregarle acceso.");
 
         return self::SUCCESS;
     }

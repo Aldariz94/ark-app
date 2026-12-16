@@ -1,4 +1,4 @@
-# Seguridad — parte 1: acceso
+# Seguridad — partes 1 y 2: acceso y usuarios
 
 Este sistema guardará datos de menores de edad. Los controles siguen OWASP ASVS (nivel 2) para autenticación y
 sesiones. Ningún sistema es "a prueba de hackeos": el objetivo es reducir la superficie, detectar y poder recuperarse.
@@ -16,8 +16,10 @@ sesiones. Ningún sistema es "a prueba de hackeos": el objetivo es reducir la su
 | Contraseña reciente | Ver o configurar el segundo factor exige confirmar la contraseña (vigencia 15 min). | `routes/web.php`, `config/auth.php` |
 | Cabeceras | CSP estricta sin scripts ni estilos en línea, HSTS por HTTPS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `no-store` (nada queda en cachés), `noindex`. | `EncabezadosDeSeguridad` |
 | Permisos | Los 15 permisos del demo como "puertas"; **todo lo no concedido está prohibido**; una cuenta desactivada no tiene ninguno. | `Permisos`, `AppServiceProvider` |
-| Auditoría | Ingresos, fallos, bloqueos, 2FA, cambios de clave y administración. **No guarda correos, contraseñas ni nombres** (solo identificadores y una huella irreversible del correo). Solo se agrega; la aplicación no puede modificarla ni borrarla. Retención configurable. | `Auditoria`, `AuditLog` |
+| Auditoría | Ingresos, fallos, bloqueos, 2FA, cambios de clave y administración. **No guarda correos, contraseñas ni nombres** (solo identificadores y una huella irreversible del correo). Solo se agrega; la aplicación no puede modificarla ni borrarla. Retención configurable. | `Auditoria`, `AuditLog`. En acciones de administración `user_id` es quien actúa (vacío si es por consola) y `meta.objetivo` la cuenta afectada. |
 | Errores | Páginas de error sin detalles; `APP_DEBUG=false` en producción. | `resources/views/errors` |
+| Administración de usuarios | Cada permiso se valida en el servidor (no solo se oculta el botón). Pantallas y acciones que cambian cuentas exigen contraseña confirmada hace poco. No se puede desactivar, eliminar ni degradar a uno mismo; siempre queda un administrador activo; cuenta nueva con el perfil más bajo salvo que se pueda cambiar permisos; cambios de correo, permisos, clave o 2FA cierran las sesiones de esa cuenta; solo se eliminan cuentas nunca usadas. Clave temporal aleatoria mostrada una sola vez, nunca registrada. Nombres validados y siempre escapados al mostrarse. | `Usuarios` (servicio), `UsuariosController` |
+| Herramientas de desarrollo | `ark:dev-sembrar` y `ark:dev-codigo` solo funcionan con `APP_ENV=local` **y** una dirección `http://localhost`, `127.0.0.1`, `*.test` o `*.localhost`. Fuera de eso se niegan, aunque se deje `APP_ENV=local` por error. | `EntornoDeDesarrollo` |
 | Dependencias | Versiones fijadas (`composer.lock`), `composer audit` en cada cambio, Dependabot semanal. | `.github` |
 
 ## Lo que no está en esta parte (pendiente)

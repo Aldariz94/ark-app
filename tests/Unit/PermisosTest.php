@@ -28,8 +28,18 @@ class PermisosTest extends TestCase
         $this->assertCount(11, Permisos::plantilla('Encargada de Convivencia'));
         $this->assertCount(9, Permisos::plantilla('Inspector General'));
         $this->assertSame(['casos.create', 'casos.view_own'], Permisos::plantilla('Inspector / Informante'));
+        $this->assertSame(['users.view', 'users.manage', 'users.delete', 'permissions.manage'], Permisos::plantilla('Administrador del sistema'));
         $this->assertNull(Permisos::plantilla('Personalizado'));
         $this->assertNull(Permisos::plantilla('Inventado'));
+    }
+
+    public function test_cada_permiso_tiene_grupo_y_descripcion(): void
+    {
+        foreach (Permisos::todos() as $permiso) {
+            $this->assertArrayHasKey($permiso, Permisos::GRUPOS);
+            $this->assertNotEmpty(Permisos::DESCRIPCIONES[$permiso]);
+        }
+        $this->assertSame(15, collect(Permisos::agrupados())->flatten()->count());
     }
 
     public function test_lo_no_concedido_esta_prohibido(): void
