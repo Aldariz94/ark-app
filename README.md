@@ -79,3 +79,4 @@ Perfiles: `Administrador del sistema` (solo administra cuentas), `Directora`, `E
 ## Documentación
 
 - [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md): controles implementados, decisiones y lista de verificación para publicar.
+- [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md): publicar en el hosting paso a paso (subdominio de pruebas), con `scripts/desplegar.sh` y `scripts/verificar-sitio.sh`.
